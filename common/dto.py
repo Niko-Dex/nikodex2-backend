@@ -60,7 +60,6 @@ class UserChangeRequest(BaseModel):
 
 class SubmissionRequest(BaseModel):
     name: str
-    type: CharacterType
     description: str
     full_desc: str
     is_blacklisted: bool
@@ -81,6 +80,7 @@ class CommentResponse(CommentRequest):
 
 class SubmissionResponse(SubmissionRequest):
     id: int
+    type: CharacterType
     image: str
     user_id: int
 
@@ -88,6 +88,7 @@ class SubmissionResponse(SubmissionRequest):
 @dataclass
 class SubmitForm:
     name: str = Form()
+    type: int = Form()
     description: str = Form()
     full_desc: str = Form()
     is_blacklisted: bool = Form()

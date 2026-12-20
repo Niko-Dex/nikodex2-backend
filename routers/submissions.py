@@ -56,6 +56,7 @@ async def post_submission(
     current_user: Annotated[User, Depends(get_auth_current_user)],
     submission: SubmitForm = Depends(),
 ):
+
     res = await service.insert_submission(submission, current_user.id, file)
     if res:
         return {"msg": "Inserted submission"}

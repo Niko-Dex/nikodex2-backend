@@ -1,5 +1,5 @@
 from datetime import datetime
-from enum import Enum
+from enum import Enum, IntEnum
 from typing import List
 
 from sqlalchemy import (
@@ -24,7 +24,7 @@ class AccountType(Enum):
     DUMMY = 3
 
 
-class CharacterType(Enum):
+class CharacterType(IntEnum):
     niko = 0
     prophet = 1
     silver = 2
