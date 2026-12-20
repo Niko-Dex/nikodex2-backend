@@ -60,6 +60,7 @@ class UserChangeRequest(BaseModel):
 
 class SubmissionRequest(BaseModel):
     name: str
+    type: CharacterType
     description: str
     full_desc: str
     is_blacklisted: bool

@@ -77,6 +77,7 @@ async def insert_submission(req: SubmitForm, user_id: int, file: UploadFile):
         stmt = insert(Submission).values(
             user_id=user_id,
             name=req.name,
+            type=req.type,
             description=req.description,
             full_desc=req.full_desc,
             image=f"{id_str}.png",
