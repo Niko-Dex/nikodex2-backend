@@ -34,6 +34,10 @@ MYSQL_PORT="<mysql_port>"
 # A value of 1 or 2 is generally recommended.
 COMMENT_RATE_LIMIT=2
 
+# Submission Rate Limit. The number specified is how many minutes users have a delay before they can create a new submission.
+# A value of 2 or 5 minutes is generally okay.
+SUBMISSION_RATE_LIMIT=3
+
 # you may need to pass in the origin of the front-end server here if it's
 # unable to access the back-end. otherwise, leave it BLANK
 FASTAPI_ALLOWED_ORIGIN="<allowed_url_1>,<allowed_url_2>,..."

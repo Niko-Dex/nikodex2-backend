@@ -1,3 +1,4 @@
 {
-    "discord.enabled": false
+    "discord.enabled": false,
+    "python.terminal.useEnvFile": true
 }

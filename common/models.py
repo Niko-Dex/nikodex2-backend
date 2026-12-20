@@ -145,6 +145,9 @@ class User(Base):
     )
     profile_picture: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     last_comment_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
+    last_submission_at: Mapped[datetime | None] = mapped_column(
+        DateTime(), nullable=True
+    )
     posts: Mapped[List["Post"]] = relationship(
         back_populates="user", passive_deletes=True
     )

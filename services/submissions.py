@@ -1,8 +1,10 @@
 import io
+import math
 import os
 import uuid
 from datetime import datetime
 
+from dotenv import load_dotenv
 from fastapi import UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image
@@ -15,9 +17,13 @@ from sqlalchemy.dialects.mysql import insert
 from common.dto import (
     SubmitForm,
 )
-from common.models import Submission
+from common.helper2 import account_of_type
+from common.models import Submission, User, AccountType
 from services._shared import SessionManager
 from services.images import IMAGE_DIR, MAX_IMG_SIZE
+
+load_dotenv()
+SUBMISSION_RATE_LIMIT = int(os.environ["SUBMISSION_RATE_LIMIT"])
 
 
 def get_submissions():
@@ -66,7 +72,26 @@ async def insert_submission(req: SubmitForm, user_id: int, file: UploadFile):
         try:
             image = Image.open(io.BytesIO(data))
         except Exception:
-            return False
+            return {"result": False, "msg": "Image reading failure!"}
+
+        user_last_submission_check = session.execute(
+            select(User).where(User.id == user_id)
+        ).scalar_one_or_none()
+
+        if user_last_submission_check.last_submission_at and not account_of_type(
+            user_last_submission_check, AccountType.ADMIN
+        ):
+            total_seconds = (
+                datetime.now() - user_last_submission_check.last_submission_at
+            ).total_seconds()
+            total_minutes = total_seconds / 60
+            if total_minutes < SUBMISSION_RATE_LIMIT:
+                return {
+                    "result": False,
+                    "msg": f"You have {math.floor(SUBMISSION_RATE_LIMIT - total_minutes)} minutes and {math.ceil((SUBMISSION_RATE_LIMIT * 60 - total_seconds) % 60)} seconds left before you can post a submission!",
+                }
+
+        user_last_submission_check.last_submission_at = datetime.now()
 
         id_str = str(uuid.uuid4())
         image = image.convert("RGBA")
@@ -86,7 +111,7 @@ async def insert_submission(req: SubmitForm, user_id: int, file: UploadFile):
         )
         session.execute(stmt)
         session.commit()
-        return True
+        return {"result": True, "msg": "Submission sent successfully."}
 
 
 def delete_submission(id: int):

@@ -58,12 +58,12 @@ async def post_submission(
 ):
 
     res = await service.insert_submission(submission, current_user.id, file)
-    if res:
-        return {"msg": "Inserted submission"}
+    if res["result"]:
+        return res
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Not a valid image file, or filesize too big!",
+            detail=res["msg"],
         )
 
 
