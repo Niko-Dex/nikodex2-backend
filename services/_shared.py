@@ -10,7 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 load_dotenv()
 
-connection_str = "mysql+mysqlconnector://{}:{}@{}:{}/{}".format(
+connection_str = "mariadb+pymysql://{}:{}@{}:{}/{}".format(
     os.environ["MYSQL_USER"],
     os.environ["MYSQL_PASS"],
     os.environ["MYSQL_URI"],

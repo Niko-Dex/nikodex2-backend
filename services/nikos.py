@@ -16,13 +16,16 @@ from common.dto import (
     SortType,
 )
 from common.helper2 import account_of_type
-from common.models import AccountType, Niko, Notd, User
+from common.models import AccountType, Niko, Notd, User, CharacterType
 from services._shared import SessionManager
 from services.images import delete_image
 
 
-def get_nikos_wrapper(sort_by: SortType):
+def get_nikos_wrapper(sort_by: SortType, char_type: int):
     stmt = select(Niko).options(selectinload(Niko.abilities), selectinload(Niko.user))
+
+    if int(char_type) >= 0:
+        stmt = stmt.where(Niko.type == CharacterType(int(char_type)))
 
     if sort_by == SortType.name_ascending:
         stmt = stmt.order_by(asc(Niko.name))
@@ -34,18 +37,18 @@ def get_nikos_wrapper(sort_by: SortType):
     return stmt
 
 
-def get_all(sort_by: SortType):
+def get_all(sort_by: SortType, char_type: int):
     with SessionManager() as session:
-        stmt = get_nikos_wrapper(sort_by)
+        stmt = get_nikos_wrapper(sort_by, char_type)
         return session.scalars(stmt).fetchall()
 
 
-def get_nikos_page(page: int, count: int, sort_by: SortType):
+def get_nikos_page(page: int, count: int, sort_by: SortType, char_type: int):
     with SessionManager() as session:
         if int(page) < 1:
             return None
         stmt = (
-            get_nikos_wrapper(sort_by)
+            get_nikos_wrapper(sort_by, char_type)
             .offset(int(count) * (int(page) - 1))
             .limit(int(count))
         )
@@ -149,6 +152,7 @@ def insert_niko(req: NikoRequest):
     with SessionManager() as session:
         stmt = insert(Niko).values(
             name=req.name,
+            type=req.type,
             description=req.description,
             doc="",
             author="",
@@ -159,7 +163,7 @@ def insert_niko(req: NikoRequest):
 
         session.execute(stmt)
         session.commit()
-        return {"msg": "Inserted Niko."}
+        return {"msg": "Inserted Character."}
 
 
 def update_niko(id: int, req: NikoRequest, user_id: int):
@@ -173,7 +177,7 @@ def update_niko(id: int, req: NikoRequest, user_id: int):
 
         allowed = False
         if entity is None:
-            return {"msg": "This Niko does not exist.", "err": True}
+            return {"msg": "This Character does not exist.", "err": True}
         if user_entity is None:
             return {"msg": "Who are you?", "err": True}
 
@@ -189,6 +193,7 @@ def update_niko(id: int, req: NikoRequest, user_id: int):
 
         if allowed:
             entity.name = req.name
+            entity.type=req.type
             entity.description = req.description
             entity.full_desc = req.full_desc
             entity.is_blacklisted = req.is_blacklisted
@@ -206,7 +211,7 @@ def update_niko(id: int, req: NikoRequest, user_id: int):
             else:
                 return {"msg": "Author ID or name must be specified.", "err": True}
             session.commit()
-            return {"msg": "Updated Niko.", "err": False}
+            return {"msg": "Updated Character.", "err": False}
         else:
             return {"msg": "Unauthorized", "err": True}
 

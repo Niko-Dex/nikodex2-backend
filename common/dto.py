@@ -7,6 +7,8 @@ from fastapi import Form
 from pydantic import BaseModel
 from pydantic.fields import Field
 
+from common.models import CharacterType
+
 
 class UserResponse(BaseModel):
     id: int
@@ -24,6 +26,7 @@ class AbilityResponse(AbilityRequest):
 
 class NikoRequest(BaseModel):
     name: str
+    type: CharacterType
     description: str
     full_desc: str
     is_blacklisted: bool
@@ -33,6 +36,7 @@ class NikoRequest(BaseModel):
 
 class NikoResponse(NikoRequest):
     id: int
+    type: CharacterType
     abilities: List[AbilityResponse]
     user: UserResponse | None
 

@@ -18,8 +18,8 @@ router = APIRouter(prefix="/nikos", tags=["nikos"])
 
 
 @router.get("", response_model=List[NikoResponse])
-def get_all_nikos(sort_by: SortType = SortType.oldest_added):
-    return service.get_all(sort_by)
+def get_all_nikos(sort_by: SortType = SortType.oldest_added, char_type = -1):
+    return service.get_all(sort_by, char_type)
 
 
 @router.get("/random", response_model=NikoResponse)
@@ -43,8 +43,8 @@ def get_niko_by_name(name="Niko"):
 
 
 @router.get("/page", response_model=List[NikoResponse])
-def get_nikos_page(page=1, count=14, sort_by: SortType = SortType.oldest_added):
-    res = service.get_nikos_page(page, count, sort_by)
+def get_nikos_page(page=1, count=14, sort_by: SortType = SortType.oldest_added, char_type=-1):
+    res = service.get_nikos_page(page, count, sort_by, char_type)
     if res is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
     return res

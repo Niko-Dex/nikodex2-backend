@@ -14,7 +14,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-connection_str = "mysql+mysqlconnector://{}:{}@{}:{}/{}".format(
+connection_str = "mariadb+pymysql://{}:{}@{}:{}/{}".format(
     os.environ["MYSQL_USER"],
     os.environ["MYSQL_PASS"],
     os.environ["MYSQL_URI"],

@@ -24,6 +24,25 @@ class AccountType(Enum):
     DUMMY = 3
 
 
+class CharacterType(Enum):
+    niko=0
+    prophet=1
+    silver=2
+    maize=3
+    alula=4
+    calamus=5
+    shepherd=6
+    magpie=7
+    plight=8
+    ling=9
+    kip=10
+    george=11
+    proto=12
+    cedric=13
+    rue=14
+    twm=15
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -32,6 +51,7 @@ class Niko(Base):
     __tablename__ = "nikos"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    type: Mapped[CharacterType] = mapped_column(default=CharacterType.niko)
     name: Mapped[str] = mapped_column(String(127))
     description: Mapped[str] = mapped_column(String(255))
     doc: Mapped[str] = mapped_column(String(255))
@@ -202,7 +222,7 @@ class PostNikoAgenda(Base):
 
 class Banner(Base):
     __tablename__ = "banner"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False,default=1)
     title: Mapped[str] = mapped_column(String(120))
     content: Mapped[str] = mapped_column(String(500))
     banner_color: Mapped[str] = mapped_column(String(255))

@@ -12,7 +12,7 @@ from common.models import AccountType, User
 load_dotenv()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-connection_str = "mysql+mysqlconnector://{}:{}@{}:{}/{}".format(
+connection_str = "mariadb+pymysql://{}:{}@{}:{}/{}".format(
     os.environ["MYSQL_USER"],
     os.environ["MYSQL_PASS"],
     os.environ["MYSQL_URI"],
