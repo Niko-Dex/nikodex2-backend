@@ -1,13 +1,41 @@
 # nikodex2-backend
+
 Backend for Nikodex V2 in Python using FastAPI
 
+> [!IMPORTANT]
+> This project has transistioned to use MariaDB since commit [586772](https://github.com/Niko-Dex/nikodex2-backend/commit/586772a3c437845ee0a6c3286efffaf903b37d4e), making existing MySQL databases incompatible with the new backend server. If you are upgrading from an older version of the backend, please make sure to backup your database and migrate it to MariaDB before upgrading to the latest version.
+
 ## Dependecies
+
 To setup the backend server, you'll need:
+
 - Python 3
-- MySQL
+- MariaDB
+
+## MariaDB server setup
+
+> [!NOTE]
+> This section only serves to guide new users on how to setup MariaDB for Nikodex. If you already have a MariaDB server setup, you can skip this section.
+
+1. Setup MariaDB on your operating system. Instructions for installing MariaDB can be found [here](https://mariadb.org/download/).
+2. Create an account and the database for Nikodex. You can do this by running the following commands in your MariaDB shell:
+
+```sql
+CREATE DATABASE nikodex;
+CREATE USER '<username>'@'localhost' IDENTIFIED BY '<very_secure_password>';
+GRANT ALL PRIVILEGES ON nikodex.* TO '<username>'@'localhost';
+EXIT;
+```
+
+Replace `<username>` and `<very_secure_password>` with your desired username and password. Make sure to remember these values, as you'll need them later when configuring the backend server.
 
 ## Setup for developing
+
+> [!IMPORTANT]
+> If you're not a developer and just want to run the backend server, go to [Setup for production](#setup-for-production).
+
 1. (Recommended) Setup a virtual environment for the project
+
 ```bash
 python -m venv virtual-env
 
@@ -17,18 +45,22 @@ source virtual-env/bin/activate.fish # Linux ONLY (fish)
 virtual-env\Scripts\Activate.ps1 # Windows ONLY (powershell)
 virtual-env\Scripts\activate.bat # Windows ONLY (cmd)
 ```
-2. Install all the required dependecies
+
+2. Install the required dependecies
+
 ```bash
 pip install -r requirements.txt
 pip install "fastapi[standard]" # fastapi command line tool
 ```
+
 3. Configure the server by creating a .env file with the following content (replace the brackets with actual data):
-```
-# MySQL server setup.
-MYSQL_USER="<mysql_username>"
-MYSQL_PASS="<mysql_password>"
-MYSQL_URI="<mysql_host_or_url>"
-MYSQL_PORT="<mysql_port>"
+
+```env
+# MariaDB server setup.
+MYSQL_USER="<username>" # replace with the username/password you created
+MYSQL_PASS="<password>" # for Nikodex in the MariaDB server setup section
+MYSQL_URI="<mysql_host_or_url>" # usually localhost
+MYSQL_PORT="<mysql_port>" # usually 3306
 
 # Commenting Rate Limit. The number specified is how many minutes users have a delay before they comment a new comment.
 # A value of 1 or 2 is generally recommended.
@@ -52,71 +84,89 @@ IMG_DIR=""
 API_BOT_SHARED_SECRET="<shared_secret>" # a shared secret between the bot and the backend API for bot-specific API routes. it is recommended that you use a long, random value for this. this value MUST MATCH with the one on nikodex2-bot
 ```
 
-4. Setup a blank MySQL database with the provided `server_schema.sql` file.
+4. Setup/upgrade the Nikodex's database by running:
 
-5. Setup/upgrade the Nikodex's database by running:
-```
+```sh
 alembic upgrade head
 ```
 
-6. Create an admin account with the provided `_account_manage.py` script
-```
+5. Create an admin account with the provided `_account_manage.py` script
+
+```sh
 python _account_manage.py
 ```
 
-7. Run the dev server
-```
+6. Run the dev server
+
+```sh
 fastapi dev server.py
 ```
 
-p.s.: If you're planning on using the dev mode for production: **__DON'T__**
+p.s.: If you're planning on using the dev mode for production: ****DON'T****
 
 ## Setup for production
+
 > Follow the same step from 1 to 6 in the [Setup for developing](#setup-for-developing) section
+
 7. Run the production server
-```
+
+```sh
 fastapi run main.py
 ```
+
 This is the default way to run the backend server, and it should work for most cases.
 
 However, since the backend server is an ASGI app, you can use a different ASGI server program. For instance, you can use gunicorn to run the backend server with options to create more workers
+
 ```bash
 # FOR UNIX/LINUX ONLY
 gunicorn -k uvicorn.workers.UvicornWorker server:app --workers 4 --bind 0.0.0.0:8000
 ```
 
 ## Database management
+
 This project uses Alembic to help keep database structure consistent. If you've made changes to the `models.py` file, it is required that you make a "version" on Alembic.
 
 To do so, run
-```
+
+```sh
 alembic revision --autogenerate -m "<commit_message>"
 ```
 
 After that, a script should generate in the `versions` folder. You can then run
-```
+
+```sh
 alembic upgrade head
 ```
+
 to upgrade the hosted database to follow the new changes.
 
 If you want to downgrade, run
-```
+
+```sh
 alembic downgrade <id>
 ```
 
 ## Upgrade
+
 Since this project is in development, you may want to upgrade the package to the latest commit. To do so:
+
 1. Pull the latest commit from GitHub:
-```
+
+```sh
 git pull
 ```
+
 2. Upgrade the database:
-```
+
+```sh
 alembic upgrade head
 ```
+
 3. Run the dev/production server (step 7)
 
 ## Accounts
+
 As of now, there are two types of accounts, which are Administrator (or admin for short) and Users. Admin accounts have access to the admin dashboard on the front-end, and can manage data about Nikosonas and Blogs on the database, while Users can only manage their own Nikosonas.
 
 If you wish to create more admin accounts to manage the Nikodex, or create normal user accounts, use the `_account_manage.py` scripts to create, edit, or remove accounts.
