@@ -115,6 +115,9 @@ def list_accounts():
     data = session.scalars(stmt).fetchall()
     print("")
     print("List of active accounts in database:")
+    if len(data) == 0:
+        print(" " * 2 + "> No accounts found in database!")
+        return
     for user in data:
         print(" " * 2 + f'"{user.username}"')
         print(" " * 4 + f"ID: {user.id}")
@@ -150,7 +153,7 @@ def edit_account():
     user = get_user()
     if user is None:
         print("")
-        print("User not found in database!")
+        print("> User not found in database!")
         return
 
     new_username = user.username
